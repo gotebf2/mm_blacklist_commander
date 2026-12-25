@@ -1,0 +1,8 @@
+# PID<TAB>NICK  -  um jogador por linha / one player per line
+# Nick SEM a tag do cla / nick WITHOUT the clan tag
+# PID 0 = usar somente o nick / match by nick only
+#
+# Exemplos (remova o # para ativar) / Examples (remove the # to enable):
+#100000001	ExampleNick
+#100000002
+#0	OtherNick
