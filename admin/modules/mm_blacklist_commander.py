@@ -1,6 +1,9 @@
 # -*- coding: utf-8 -*-
-# mm_blacklist_commander.py - Versao 1.5
+# mm_blacklist_commander.py - Versao 1.6
 # ModManager - Blacklist de Commander
+#
+# Autor: SwitchGunner
+# Desenvolvido com suporte de IA (Claude, da Anthropic)
 #
 # Regra:
 #   Jogadores cadastrados em no_commanders.txt nao podem
@@ -8,6 +11,7 @@
 #
 #   Ao assumir o cargo, o jogador e imediatamente:
 #     1. Morto via mm_admin_core.doKillPlayer (linha "Punished [...]")
+#        (somente com killMode = 1)
 #     2. Resignado (setTeam duplo - perde o cargo)
 #     3. Avisado no HUD (WARNING)
 #     4. Anunciado globalmente no chat
@@ -34,7 +38,7 @@ import mm_utils
 from bf2.stats.constants import *
 
 
-__version__ = 1.5
+__version__ = 1.6
 
 __required_modules__ = {
     'modmanager': 1.6
@@ -58,6 +62,15 @@ __description__ = (
 configDefaults = {
     'checkInterval': 1.5,
     'resignCooldown': 3.0,
+
+    # ATENCAO: o mm_admin_core NAO acompanha este modulo.
+    # NOTE: mm_admin_core is NOT included with this module.
+    #
+    # 1 = mata via mm_admin_core e remove o cargo
+    #     kill through mm_admin_core and remove the role
+    # 0 = so remove o cargo (use se NAO tiver o mm_admin_core)
+    #     only remove the role (use if you do NOT have it)
+    'killMode': 1,
 
     # 1 = mostra cada passo no chat (diagnostico)
     # 0 = desligado
@@ -694,19 +707,24 @@ class BlacklistCommander(object):
             # 2. KILL VIA ADMIN CORE
             # ======================================
 
-            killed = self._killViaAdmin(
-                player,
-                "Commander Noob"
-            )
+            killed = False
 
 
-            # Fallback: se Admin Core falhou, mata direto.
+            if int(self.__config['killMode']):
 
-            if not killed:
-
-                self._killFallback(
-                    player
+                killed = self._killViaAdmin(
+                    player,
+                    "Commander Noob"
                 )
+
+
+                # Fallback: se Admin Core falhou, mata direto.
+
+                if not killed:
+
+                    self._killFallback(
+                        player
+                    )
 
 
             # ======================================

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.6
+- Nova opção `killMode`: `0` só remove o cargo, para quem não tem o `mm_admin_core`.
+
 ## 1.5
 - Modo `debug`: mostra cada passo no chat (desligado por padrão).
 - Confere se o cargo foi mesmo removido antes de anunciar.

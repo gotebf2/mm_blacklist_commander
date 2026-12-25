@@ -4,11 +4,28 @@ Módulo do ModManager para servidores de **Battlefield 2** que impede jogadores 
 
 *[English below](#english)*
 
+> [!IMPORTANT]
+> **Você não tem o `mm_admin_core`? Faça esta edição antes de usar.**
+>
+> O `mm_admin_core` é um módulo privado, **não está incluído** aqui e não é distribuído pelo autor. Sem ele, abra `admin/modules/mm_blacklist_commander.py`, procure `killMode` em `configDefaults` e troque:
+>
+> ```python
+> 'killMode': 1,
+> ```
+>
+> por:
+>
+> ```python
+> 'killMode': 0,
+> ```
+>
+> Assim o módulo **só remove o cargo**, avisa o jogador e anuncia no chat, sem matar ninguém e sem depender de outro módulo.
+
 ## O que faz
 
 Quando um jogador da lista assume o comando, a pé ou em veículo, o módulo:
 
-1. mata o jogador;
+1. mata o jogador (só com `killMode` em `1`);
 2. remove o cargo;
 3. mostra um aviso no HUD dele;
 4. anuncia a remoção no chat.
@@ -18,7 +35,7 @@ O módulo **não detecta inatividade**: só age sobre quem está na lista.
 ## Requisitos
 
 - Servidor de Battlefield 2 com ModManager 1.6 ou superior.
-- Opcional: um módulo `mm_admin_core` com `doKillPlayer()` que aceite o objeto do jogador. Ele **não está incluído** aqui. Sem ele, o módulo aplica dano direto.
+- `mm_admin_core`, somente para o kill. Sem ele, use `killMode` em `0` (veja o aviso acima).
 
 ## Instalação
 
@@ -42,7 +59,8 @@ Battlefield 2 Server/
    ```
    modmanager.loadModule "mm_blacklist_commander"
    ```
-4. Reinicie o servidor. Trocar de mapa não basta.
+4. **Sem o `mm_admin_core`?** Mude `killMode` para `0` no módulo.
+5. Reinicie o servidor. Trocar de mapa não basta.
 
 No Windows, confira se os arquivos não ficaram com extensão dupla, como `.py.txt` ou `.txt.txt`.
 
@@ -66,6 +84,7 @@ Valores em `configDefaults`, no início do módulo:
 |---|---|---|
 | `checkInterval` | `1.5` | Segundos entre as verificações |
 | `resignCooldown` | `3.0` | Segundos mínimos entre punições do mesmo jogador |
+| `killMode` | `1` | `1` mata via `mm_admin_core` e remove o cargo; `0` só remove o cargo |
 | `debug` | `0` | `1` mostra cada passo no chat |
 
 ## Não funcionou?
@@ -82,23 +101,33 @@ Mude `debug` para `1`, reinicie o servidor, dê spawn e pegue o comando.
 ## Limitações
 
 - Testado em servidor real apenas com Battlefield 2. O caminho da lista está fixo em `mods/bf2`; em outros jogos ou mods, altere `BLACKLIST_FILE`.
-- Sem o `mm_admin_core`, o dano direto atinge o veículo inteiro e pode matar outros ocupantes.
+- Com `killMode` em `1` e sem o `mm_admin_core`, o módulo tenta dano direto. Isso não foi testado em servidor real e, em veículo, pode matar outros ocupantes. Use `0`.
+
+## Autor
+
+**SwitchGunner**, com suporte de IA (Claude, da Anthropic).
 
 ---
 
 ## English
 
-ModManager module for **Battlefield 2** servers that keeps listed players out of the Commander role. When a listed player takes command, on foot or in a vehicle, the module kills them, removes the role, warns them on the HUD and announces it in chat. It does not detect inactivity.
+ModManager module for **Battlefield 2** servers that keeps listed players out of the Commander role. When a listed player takes command, on foot or in a vehicle, the module kills them (only with `killMode` `1`), removes the role, warns them on the HUD and announces it in chat. It does not detect inactivity.
+
+> [!IMPORTANT]
+> **No `mm_admin_core`? Make this edit first.** It is a private module, not included here and not distributed by the author. Open `admin/modules/mm_blacklist_commander.py`, find `killMode` in `configDefaults` and change `1` to `0`. The module will then only remove the role, warn the player and announce it, with no kill and no dependency on other modules.
 
 **Install**
 
 1. Copy `admin/modules/mm_blacklist_commander.py` to `admin/modules/` in your server root (the folder that contains `admin` and `mods`).
 2. Copy `mods/bf2/settings/no_commanders.example.txt` to `mods/bf2/settings/no_commanders.txt` and edit it.
 3. Add `modmanager.loadModule "mm_blacklist_commander"` to `mods/bf2/settings/modmanager.con`.
-4. Restart the server.
+4. Without `mm_admin_core`, set `killMode` to `0`.
+5. Restart the server.
 
 **List format:** `PID<TAB>NICK`, one player per line, nick without the clan tag. A player is matched by PID **or** nick; use PID `0` to match by nick only. List changes need no restart.
 
-**Requirements:** ModManager 1.6+. A `mm_admin_core` module whose `doKillPlayer()` accepts a player object is optional and not included; without it, damage is applied directly, which in a vehicle can kill the other occupants.
+**Requirements:** ModManager 1.6+. `mm_admin_core` is needed only for the kill. With `killMode` `1` and no `mm_admin_core`, the module falls back to direct damage, which is untested on a live server and can kill other vehicle occupants.
 
 Tested on a live server with Battlefield 2 only.
+
+**Author:** SwitchGunner, with AI assistance (Claude, by Anthropic).
