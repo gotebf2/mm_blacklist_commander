@@ -1,0 +1,6 @@
+# Lista real de jogadores: nao publicar
+no_commanders.txt
+
+*.pyc
+*.pyo
+*.log
